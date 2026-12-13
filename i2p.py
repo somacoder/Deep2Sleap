@@ -213,19 +213,24 @@ def print_track_statistics(labels):
 
 
 if __name__ == "__main__":
-    # Configure paths
-    input_path = "/Users/keith/Dropbox/UPenn/Sleap/gaits/gaits_merged copy.slp"
-    output_path = "/Users/keith/Dropbox/UPenn/Sleap/gaits/predictions/tracked_output.slp"
-    
-    # Set the number of animals in your video
-    num_animals = 1  # Adjust this based on your data
-    
-    # Run tracking
-    assign_tracks_to_instances(
-        labels_path=input_path,
-        output_path=output_path,
-        num_animals=num_animals,
-        similarity_method="centroid"  # Options: "centroid", "iou", "instance"
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Assign tracks to hand-corrected instances in a SLEAP project."
     )
-    
+    parser.add_argument("input_path", help="Input SLEAP project (.slp)")
+    parser.add_argument("output_path", help="Where to save the tracked project (.slp)")
+    parser.add_argument("--num-animals", type=int, default=1,
+                        help="Number of animals in the video (default: 1)")
+    parser.add_argument("--similarity", choices=["centroid", "iou", "instance"],
+                        default="centroid", help="Matching method (default: centroid)")
+    args = parser.parse_args()
+
+    assign_tracks_to_instances(
+        labels_path=args.input_path,
+        output_path=args.output_path,
+        num_animals=args.num_animals,
+        similarity_method=args.similarity,
+    )
+
     print("\n✅ Tracking complete! You can now export to CSV.")
